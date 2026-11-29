@@ -17,11 +17,12 @@ require_once __DIR__ . '/lib/Server.php';
  *   .well-known/oauth-authorization-server    the OAuth server's endpoints (RFC 8414); also as openid-configuration
  * The consent page is a normal FreshRSS page (?c=Mcp&a=authorize) so it uses your FreshRSS login.
  *
- * Read-only: the tools search and read articles, they never change anything.
+ * The tools search and read articles. If the person also ticked "manage my subscriptions" when connecting (scope feeds:manage),
+ * they can add, move and remove feeds and categories and import OPML too. Nothing else is ever changed (no read/starred state).
  */
 final class MCPExtension extends Minz_Extension {
 
-	public const VERSION = '0.1.0';
+	public const VERSION = '0.2.0';
 	public const DEFAULT_REDIRECT_HOSTS = ['claude.ai', 'claude.com', 'chatgpt.com', 'openai.com'];
 	private const PENDING = 'mcp_pending_authorize';
 
@@ -175,7 +176,7 @@ final class MCPExtension extends Minz_Extension {
 		return [
 			'resource' => self::resource(),
 			'authorization_servers' => [self::issuer()],
-			'scopes_supported' => [Mcp_OAuth::SCOPE],
+			'scopes_supported' => Mcp_OAuth::SCOPES,
 			'bearer_methods_supported' => ['header'],
 			'resource_name' => 'FreshRSS',
 		];
@@ -190,7 +191,7 @@ final class MCPExtension extends Minz_Extension {
 			'token_endpoint' => $issuer . '/token',
 			'registration_endpoint' => $issuer . '/register',
 			'revocation_endpoint' => $issuer . '/revoke',
-			'scopes_supported' => [Mcp_OAuth::SCOPE],
+			'scopes_supported' => Mcp_OAuth::SCOPES,
 			'response_types_supported' => ['code'],
 			'response_modes_supported' => ['query'],
 			'grant_types_supported' => ['authorization_code', 'refresh_token'],
@@ -213,7 +214,7 @@ final class MCPExtension extends Minz_Extension {
 		$who = $this->oauth()->verify(self::bearer());
 		if ($who === null) {
 			header('WWW-Authenticate: Bearer resource_metadata="' . self::issuer() . '/.well-known/oauth-protected-resource", scope="'
-				. Mcp_OAuth::SCOPE . '"' . (self::bearer() !== '' ? ', error="invalid_token"' : ''));
+				. implode(' ', Mcp_OAuth::SCOPES) . '"' . (self::bearer() !== '' ? ', error="invalid_token"' : ''));
 			self::json(['error' => 'invalid_token', 'error_description' => 'Connect this server with OAuth first'], 401);
 		}
 		FreshRSS_Context::initUser($who['user']);
@@ -222,8 +223,9 @@ final class MCPExtension extends Minz_Extension {
 			self::json(['error' => 'invalid_token', 'error_description' => 'This FreshRSS user is gone or disabled'], 401);
 		}
 		require_once __DIR__ . '/lib/Tools.php';
-		$tools = new Mcp_Tools();
-		$server = new Mcp_Server(Mcp_Tools::definitions(), [$tools, 'call'], Mcp_Tools::INSTRUCTIONS, self::VERSION);
+		$manage = in_array(Mcp_OAuth::SCOPE_MANAGE, $who['scopes'], true);
+		$tools = new Mcp_Tools($manage);
+		$server = new Mcp_Server(Mcp_Tools::definitions($manage), [$tools, 'call'], Mcp_Tools::instructions($manage), self::VERSION);
 		[$status, $body] = $server->handle((string)file_get_contents('php://input'));
 		if ($body === null) {
 			http_response_code($status);

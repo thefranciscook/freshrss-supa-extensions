@@ -46,6 +46,7 @@
 					<th><?= _t('ext.mcp.col_user') ?></th>
 					<th><?= _t('ext.mcp.col_since') ?></th>
 					<th><?= _t('ext.mcp.col_used') ?></th>
+					<th><?= _t('ext.mcp.col_access') ?></th>
 					<th></th>
 				</tr></thead>
 				<tbody>
@@ -55,6 +56,7 @@
 						<td><?= $e($g['user']) ?></td>
 						<td><?= $date($g['created']) ?></td>
 						<td><?= $date($g['last_used']) ?></td>
+						<td><?= in_array(Mcp_OAuth::SCOPE_MANAGE, $g['scopes'], true) ? _t('ext.mcp.access_manage') : _t('ext.mcp.access_read') ?></td>
 						<td>
 							<form action="<?= $action ?>" method="post">
 								<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />

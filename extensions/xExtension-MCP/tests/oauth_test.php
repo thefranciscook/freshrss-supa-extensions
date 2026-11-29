@@ -130,6 +130,32 @@ $t2 = $oauth->token(['code' => $code] + $exchange);
 $id = $oauth->grants()[0]['id'];
 check('admin revoke by grant id works', $oauth->revokeGrant($id) && $oauth->verify($t2['access_token']) === null);
 
+// ── Scopes: read-only unless the person ticked "manage my subscriptions" ──
+check('a plain approval is read-only', $oauth->verify($t2['access_token']) === null
+	&& $who['scopes'] === [Mcp_OAuth::SCOPE] && $tokens['scope'] === Mcp_OAuth::SCOPE);
+$code = $oauth->approve(['scope' => 'feeds:read feeds:manage'] + $req, 'alice');
+$ro = $oauth->token(['code' => $code] + $exchange);
+check('the client asking for feeds:manage does not get it on its own', $oauth->verify($ro['access_token'])['scopes'] === [Mcp_OAuth::SCOPE]);
+$code = $oauth->approve($req, 'alice', manage: true);
+$rw = $oauth->token(['code' => $code] + $exchange);
+check('approval with manage grants feeds:manage', $rw['scope'] === 'feeds:read feeds:manage'
+	&& $oauth->verify($rw['access_token'])['scopes'] === [Mcp_OAuth::SCOPE, Mcp_OAuth::SCOPE_MANAGE]);
+$rw2 = $oauth->token(['grant_type' => 'refresh_token', 'refresh_token' => $rw['refresh_token']]);
+check('refreshing keeps feeds:manage', $oauth->verify($rw2['access_token'])['scopes'] === [Mcp_OAuth::SCOPE, Mcp_OAuth::SCOPE_MANAGE]);
+$listed = array_column($oauth->grants(), 'scopes');
+check('the settings list shows each connection\'s scopes', in_array([Mcp_OAuth::SCOPE], $listed, true)
+	&& in_array([Mcp_OAuth::SCOPE, Mcp_OAuth::SCOPE_MANAGE], $listed, true), json_encode($listed) ?: '');
+// A grant stored before scopes were checked (or with junk in it) is read-only
+(new Mcp_Store($file))->update(function (array &$data): void {
+	foreach ($data['grants'] as &$g) {
+		$g['scope'] = 'feeds:read admin:everything';
+	}
+});
+check('unknown scopes in a stored grant are ignored', $oauth->verify($rw2['access_token'])['scopes'] === [Mcp_OAuth::SCOPE]);
+foreach ($oauth->grants() as $g) {
+	$oauth->revokeGrant($g['id']);
+}
+
 // ── Expiry and housekeeping ──
 $code = $oauth->approve($req, 'alice');
 $t3 = $oauth->token(['code' => $code] + $exchange);

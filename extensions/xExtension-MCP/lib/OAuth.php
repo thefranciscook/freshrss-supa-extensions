@@ -22,7 +22,11 @@ final class Mcp_OAuthError extends Exception {
  */
 final class Mcp_OAuth {
 
+	/** Search and read articles: every connection has it */
 	public const SCOPE = 'feeds:read';
+	/** Add, move and remove feeds and categories: only when the person ticks the box on the consent page */
+	public const SCOPE_MANAGE = 'feeds:manage';
+	public const SCOPES = [self::SCOPE, self::SCOPE_MANAGE];
 	/** The parameters of an authorization request, carried from the client to the consent form and back */
 	public const AUTHORIZE_PARAMS = ['response_type', 'client_id', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method', 'resource', 'scope'];
 	public const ACCESS_TTL = 3600;
@@ -101,7 +105,7 @@ final class Mcp_OAuth {
 			'grant_types' => ['authorization_code', 'refresh_token'],
 			'response_types' => ['code'],
 			'token_endpoint_auth_method' => 'none',
-			'scope' => self::SCOPE,
+			'scope' => implode(' ', self::SCOPES),
 		];
 	}
 
@@ -187,9 +191,12 @@ final class Mcp_OAuth {
 
 	/**
 	 * The person said yes: a one-time code for the client to exchange.
+	 * The scope is what the person agreed to on the consent page, whatever the client asked for.
 	 * @param array{client_id:string,redirect_uri:string,code_challenge:string,resource:string,scope:string} $req from checkAuthorize()
+	 * @param bool $manage the person also let it manage their subscriptions
 	 */
-	public function approve(array $req, string $user): string {
+	public function approve(array $req, string $user, bool $manage = false): string {
+		$req['scope'] = $manage ? implode(' ', self::SCOPES) : self::SCOPE;
 		$code = self::random('mcc_');
 		$now = ($this->now)();
 		$this->store->update(function (array &$data) use ($req, $user, $code, $now): void {
@@ -313,7 +320,7 @@ final class Mcp_OAuth {
 
 	/**
 	 * Who this access token belongs to, or null if it isn't valid (here).
-	 * @return array{user:string,client_id:string,grant:string}|null
+	 * @return array{user:string,client_id:string,grant:string,scopes:list<string>}|null
 	 */
 	public function verify(string $token): ?array {
 		if ($token === '') {
@@ -337,7 +344,8 @@ final class Mcp_OAuth {
 				}
 			});
 		}
-		return ['user' => (string)$g['user'], 'client_id' => (string)$g['client_id'], 'grant' => $grantId];
+		return ['user' => (string)$g['user'], 'client_id' => (string)$g['client_id'], 'grant' => $grantId,
+			'scopes' => self::scopes($g)];
 	}
 
 	// ── Revocation & listing ───────────────────────────────────────────────────
@@ -367,7 +375,7 @@ final class Mcp_OAuth {
 
 	/**
 	 * The connected clients, newest use first.
-	 * @return list<array{id:string,user:string,client:string,client_uri:string,redirect_host:string,created:int,last_used:int}>
+	 * @return list<array{id:string,user:string,client:string,client_uri:string,redirect_host:string,created:int,last_used:int,scopes:list<string>}>
 	 */
 	public function grants(?string $user = null): array {
 		$data = $this->store->read();
@@ -397,6 +405,7 @@ final class Mcp_OAuth {
 				'redirect_host' => is_string($uris[0] ?? null) ? Mcp_Text::host($uris[0]) : '',
 				'created' => (int)$g['created'],
 				'last_used' => (int)$g['last_used'],
+				'scopes' => self::scopes($g),
 			];
 		}
 		usort($list, static fn(array $a, array $b) => $b['last_used'] <=> $a['last_used']);
@@ -404,6 +413,16 @@ final class Mcp_OAuth {
 	}
 
 	// ── Internals ──────────────────────────────────────────────────────────────
+
+	/**
+	 * The scopes of a grant (grants from before feeds:manage existed have just feeds:read)
+	 * @param array<string,mixed> $grant
+	 * @return list<string>
+	 */
+	private static function scopes(array $grant): array {
+		$scopes = preg_split('/\s+/', trim(is_string($grant['scope'] ?? null) ? $grant['scope'] : self::SCOPE)) ?: [];
+		return array_values(array_intersect(self::SCOPES, $scopes));
+	}
 
 	private function isOurResource(string $resource): bool {
 		return rtrim($resource, '/') === rtrim($this->resource, '/');

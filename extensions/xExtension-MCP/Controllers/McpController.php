@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /**
  * The OAuth consent page: ?c=Mcp&a=authorize
- *   GET   the client's authorization request → "Let <client> read your feeds?" (after logging in, if needed)
- *   POST  decision=allow|deny → back to the client with a code, or with access_denied
+ *   GET   the client's authorization request → "Connect <client> to your feeds?" (after logging in, if needed)
+ *   POST  decision=allow|deny (+ manage=1 to also allow managing subscriptions) → back to the client with a code, or with access_denied
  */
 final class FreshExtension_Mcp_Controller extends FreshRSS_ActionController {
 
@@ -52,9 +52,10 @@ final class FreshExtension_Mcp_Controller extends FreshRSS_ActionController {
 
 		if (Minz_Request::isPost()) {   // FreshRSS has already checked the CSRF token
 			if (Minz_Request::paramString('decision', plaintext: true) === 'allow') {
-				$code = $oauth->approve($req, Minz_User::name() ?? '');
+				$manage = Minz_Request::paramBoolean('manage');
+				$code = $oauth->approve($req, Minz_User::name() ?? '', $manage);
 				Minz_Log::notice('MCP: ' . (Minz_User::name() ?? '') . ' connected ' . ($req['client']['name'] ?? '?')
-					. ' (' . Mcp_Text::host($req['redirect_uri']) . ')');
+					. ' (' . Mcp_Text::host($req['redirect_uri']) . ')' . ($manage ? ', allowed to manage subscriptions' : ', read-only'));
 				self::redirect(Mcp_OAuth::redirectWith($req['redirect_uri'], ['code' => $code] + $back));
 			}
 			self::redirect(Mcp_OAuth::redirectWith($req['redirect_uri'],
