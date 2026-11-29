@@ -1,0 +1,8 @@
+{
+  "name": "MCP",
+  "author": "Szilard Szakacs",
+  "description": "Ask Claude or ChatGPT about your feeds: an MCP server (with OAuth) that lets claude.ai, ChatGPT and other AI assistants search and read your articles, and, if you allow it, manage your subscriptions.",
+  "version": "0.2.0",
+  "entrypoint": "MCP",
+  "type": "system"
+}
