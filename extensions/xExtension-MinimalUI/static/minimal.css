@@ -160,6 +160,33 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 	color: var(--font-color);
 }
 
+/* A feed's page: [☰] Feed name ........ [Unsubscribe] (extension.php + minimal.js) */
+.mui-bar .mui-feed-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--font-color);
+}
+
+.mui-feed-actions {
+	display: flex;
+	margin: 0;
+}
+
+.mui-bar .btn.mui-unsubscribe {
+	padding: 0.4rem 0.75rem;
+	font-size: 0.875rem;
+	border: 1px solid var(--frss-border-color);
+}
+
+.mui-bar .btn.mui-unsubscribe:hover {
+	border-color: #d9534f;
+	background: transparent;
+	color: #e5736f;
+}
+
 /* Hamburger instead of the folder icon (pure CSS: CSP forbids data: images) */
 #nav_menu_toggle_aside .btn > * {
 	display: none;
