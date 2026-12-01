@@ -11,7 +11,7 @@ A distraction-free layout for FreshRSS. It's designed for the Origine theme and 
 - **Quick unsubscribe.** Click the feed name under an article's title to open that feed's page. Its name shows next to ☰, with an **Unsubscribe** button on the right. After you confirm, the feed and its articles are deleted and you're back on the main stream.
 - **Feed pages work with "Allow search engine robots" on.** Since FreshRSS 1.26 that admin option makes every feed page (`?get=f_…`) return a 404. The extension switches the option off for those requests only and doesn't save the change.
 - **Easier-to-read article text:** 17px text with 1.6 line spacing (16px on phones), a full line between paragraphs, brighter links with a faint underline, bigger headings inside articles with more space above them, and images that fit the column.
-- **Fonts:** articles use the device's own system font, the same one Reddit and many Substacks use (SF Pro on Apple devices, Segoe UI on Windows, Roboto on Android). The rest of the interface uses Fira Sans (bundled). There's also `#131314` as the dark background and 1.5× side padding on phones.
+- **Fonts:** articles, the sidebar and the top bar use the device's own system font, the same one Reddit and many Substacks use (SF Pro on Apple devices, Segoe UI on Windows, Roboto on Android). The rest of the interface, such as the settings pages, uses Fira Sans (bundled). There's also `#131314` as the dark background and 1.5× side padding on phones.
 - **A soft colour glow at the top of the page** that changes with the day of the week (Sun violet, Mon slate, Tue sage, Wed clay, Thu teal, Fri wine, Sat olive).
 
 The colours only apply in dark mode (Display → dark mode "auto", with a dark OS theme). The layout changes apply in both modes.

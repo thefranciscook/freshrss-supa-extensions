@@ -76,9 +76,14 @@ input, select, textarea, button {
 	font-family: var(--mui-font);
 }
 
-/* Same stack Reddit and sans-serif Substacks use: SF Pro on Apple, Segoe UI on Windows, Roboto on Android */
+/* Same stack Reddit and sans-serif Substacks use: SF Pro on Apple, Segoe UI on Windows, Roboto on Android.
+ * The sidebar and the top bar use it too, so everything around the articles matches them. */
 .flux .content,
-.flux_content .content {
+.flux_content .content,
+.aside.aside_feed,
+.aside.aside_feed :is(input, select, textarea, button),
+.mui-bar,
+.mui-bar :is(input, select, textarea, button) {
 	font-family: var(--mui-reading-font);
 }
 
