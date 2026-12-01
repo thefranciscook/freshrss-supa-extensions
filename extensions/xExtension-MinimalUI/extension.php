@@ -111,6 +111,9 @@ final class MinimalUIExtension extends Minz_Extension {
 	public function jsVars(array $vars): array {
 		$vars['minimal_ui'] = [
 			'filter' => _t('gen.action.filter'),
+			'search' => _t('ext.minimal_ui.search'),
+			'feeds' => _t('ext.minimal_ui.feeds'),
+			'manage' => _t('ext.minimal_ui.manage'),
 		];
 		return $vars;
 	}

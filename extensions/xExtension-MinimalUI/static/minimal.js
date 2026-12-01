@@ -50,12 +50,18 @@
 		}
 
 		// 2. Sidebar: [search][refresh][settings] / [mark read][views] / [subscriptions] / [tree]
-		const anchor = aside.querySelector('.configure-feeds') || aside.querySelector('form[name="mark_read_aside"]');
+		const anchor = aside.querySelector('.configure-feeds') || aside.querySelector('form.mark-read-aside');
 		const top = document.createElement('div');
 		top.className = 'mui-search';
 		const searchForm = document.querySelector('.header .item.search form');
 		if (searchForm) {
 			top.append(searchForm);
+			// "Search words or #tags" doesn't fit the narrower box; keep it as the tooltip
+			const input = searchForm.querySelector('#search');
+			if (input) {
+				input.title = input.placeholder;
+				input.placeholder = i18n('search', 'Search');
+			}
 		}
 		const refresh = nav.querySelector('#nav_menu_actualize');
 		if (refresh) {
@@ -68,6 +74,13 @@
 		}
 		aside.insertBefore(top, anchor);
 		aside.insertBefore(nav, anchor);
+
+		// The phone drawer's close button joins the search row instead of taking a whole bar
+		const close = aside.querySelector(':scope > a.toggle_aside');
+		if (close) {
+			top.prepend(close);
+		}
+		buildTreeHeading(aside);
 
 		// Buttons other extensions add to the toolbar (NavMenu hook, e.g. Seen Read's dice) stay in the
 		// top bar at every width: there's room for them even on phones
@@ -99,6 +112,38 @@
 				sessionStorage.setItem('FreshRSS_sidebar_scrollTop', sidebar.scrollTop);
 			}
 		});
+	}
+
+	/*
+	 * A small "FEEDS  Manage [+]" heading above the categories replaces the big blue
+	 * "Subscription management" button. The links are moved, not copied.
+	 */
+	function buildTreeHeading(aside) {
+		const tree = aside.querySelector('#sidebar');
+		const manage = aside.querySelector('.configure-feeds #btn-subscription');
+		const add = aside.querySelector('.configure-feeds #btn-add');
+		if (!tree || !manage) {
+			return;
+		}
+		const li = document.createElement('li');
+		li.className = 'mui-tree-heading';
+		const label = document.createElement('span');
+		label.textContent = i18n('feeds', 'Feeds');
+		li.append(label);
+
+		manage.title = manage.textContent.trim();
+		manage.textContent = i18n('manage', 'Manage');
+		manage.classList.remove('btn-important');
+		li.append(manage);
+		if (add) {
+			add.classList.remove('btn-important');
+			li.append(add);
+		}
+		aside.querySelector('.configure-feeds').remove();
+
+		// Before the labels / first category, i.e. after Main stream, Important and Favourites
+		const first = tree.querySelector(':scope > .tree-folder.category:not(.all):not(.important):not(.favorites)');
+		tree.insertBefore(li, first || tree.querySelector(':scope > .tree-bottom'));
 	}
 
 	/*
