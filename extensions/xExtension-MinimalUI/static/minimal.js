@@ -74,6 +74,11 @@
 		const hooks = nav.querySelector('#nav_menu_hooks');
 		if (hooks) {
 			bar.append(hooks);
+			// On a feed's page: [☰] Feed name ........ [Unsubscribe][…]
+			const feedName = hooks.querySelector('.mui-feed-name');
+			if (feedName) {
+				toggle.after(feedName);
+			}
 		}
 
 		// 3. Filter + sort sit in the top bar on desktop, in the sidebar on mobile
@@ -125,6 +130,21 @@
 			if (i === toggles.length - 1 && first) {
 				first.classList.add('separator');
 			}
+		});
+	}
+
+	/* ---------- Unsubscribe button on a feed's page (rendered by extension.php) ---------- */
+
+	function initUnsubscribe() {
+		document.querySelectorAll('form.mui-feed-actions').forEach((form) => {
+			form.addEventListener('submit', (e) => {
+				const button = form.querySelector('.mui-unsubscribe');
+				if (!window.confirm(button.dataset.muiConfirm)) {
+					e.preventDefault();
+					return;
+				}
+				button.disabled = true;	// no double submit
+			});
 		});
 	}
 
@@ -248,6 +268,7 @@
 
 	function init() {
 		buildLayout();
+		initUnsubscribe();
 		watchStream();
 		if (!window.context) {
 			// main.js not parsed yet: fix up the translated label once it is
