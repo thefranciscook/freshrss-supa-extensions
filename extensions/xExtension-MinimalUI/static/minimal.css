@@ -265,13 +265,29 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 	color: var(--font-color-grey);
 }
 
-/*=== Sidebar: [search][refresh][settings] / [mark read][views] / subscriptions / tree */
+/*=== Sidebar, styled like the feed: same background (the glow runs through it on desktop), muted
+ * greys, rounded rows instead of boxes and badges. minimal.js builds the layout:
+ *   [×] [ search…            ] [⟳][⚙]
+ *   [Mark as read ▾]          [views]
+ *   Main stream / Important / Favourites
+ *   FEEDS               Manage  [+]
+ *   ⌄ Category               12
+ *       (icon) Feed           3
+ */
+.aside.aside_feed {
+	padding: 0;
+	text-align: left;
+	background: transparent;
+	border-right: 1px solid var(--frss-border-color);
+}
+
+/* Search row */
 .aside_feed .mui-search {
 	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
-	padding: 0.5rem 0.75rem 0.25rem;
+	padding: 0.75rem 0.75rem 0.25rem;
 }
 
 .aside_feed .mui-search form {
@@ -280,31 +296,88 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 }
 
 .aside_feed .mui-search .stick {
+	position: relative;
 	display: flex;
 	width: 100%;
 }
 
-.aside_feed .mui-search input[type="search"] {
+.aside_feed .mui-search #search {
 	flex: 1;
 	width: auto;
 	min-width: 0;
+	height: 2.25rem;
+	padding: 0 0.9rem 0 2.1rem;
+	font-size: 0.875rem;
+	color: var(--font-color);
+	background: var(--mui-bg-raised, var(--background-color-hover));
+	border: 1px solid transparent;
+	border-radius: 999px;
+	box-shadow: none;
 }
 
-.aside_feed .mui-search > .group .btn {
-	min-height: 2.25rem;
-	min-width: 2.25rem;
-	padding: 0.4rem;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
+.aside_feed .mui-search #search:focus {
+	outline: none;
+	border-color: var(--mui-text-subtle, var(--frss-border-color));
+}
+
+.aside_feed .mui-search #search::placeholder {
+	color: var(--mui-text-muted, var(--font-color-grey));
+}
+
+/* The magnifier sits inside the pill, on the left */
+.aside_feed .mui-search .stick > .btn {
+	position: absolute;
+	top: 50%;
+	left: 0.35rem;
+	transform: translateY(-50%);
+	min-height: 0;
+	padding: 0.3rem;
 	background: transparent;
 	border: 0;
 	box-shadow: none;
 }
 
+.aside_feed .mui-search .stick > .btn .icon {
+	width: 14px;
+	opacity: 0.6;
+}
+
+.aside_feed .mui-search > .group,
+.aside_feed .mui-search > .toggle_aside {
+	flex: none;
+	margin: 0;
+	padding: 0;
+}
+
+.aside_feed .mui-search > .group .btn,
+.aside_feed .mui-search > .toggle_aside {
+	box-sizing: border-box;
+	width: 2.25rem;
+	height: 2.25rem;
+	min-height: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: 0;
+	border-radius: 999px;
+	box-shadow: none;
+}
+
 .aside_feed .mui-search > .group .btn:hover,
+.aside_feed .mui-search > .toggle_aside:hover,
 .aside_feed .mui-search .dropdown-target:target ~ .btn {
 	background: var(--mui-bg-raised, var(--background-color-hover));
+}
+
+.aside_feed .mui-search .icon {
+	opacity: 0.75;
+}
+
+/* The drawer's close button: only on phones, and as a plain × in the search row */
+.aside_feed .mui-search > .toggle_aside {
+	display: none;
 }
 
 /* Settings menu: anchored to the row, not the gear, so the sidebar does not clip it */
@@ -324,12 +397,13 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 	display: none;
 }
 
-.aside_feed .nav_menu {
+/* Mark as read + views: quiet text and icon buttons, like the top bar */
+.aside.aside_feed .nav_menu {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.5rem 0.75rem 0.75rem;
+	gap: 0.25rem;
+	padding: 0.25rem 0.75rem 0.5rem;
 	text-align: left;
 	background: transparent;
 	border: 0;
@@ -340,19 +414,258 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 	margin: 0;
 }
 
+.aside_feed .nav_menu .btn {
+	min-height: 2rem;
+	padding: 0.3rem 0.55rem;
+	font-size: 0.875rem;
+	color: var(--mui-text-muted, var(--font-color-grey));
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	box-shadow: none;
+}
+
+.aside_feed .nav_menu .btn:hover,
+.aside_feed .nav_menu .btn.active,
+.aside_feed .nav_menu .dropdown-target:target ~ .btn {
+	color: var(--font-color);
+	background: var(--mui-bg-raised, var(--background-color-hover));
+}
+
+.aside_feed .nav_menu .btn .icon {
+	opacity: 0.75;
+}
+
+.aside.aside_feed .nav_menu .nav_menu_read_all .btn {
+	border: 0;
+}
+
+.aside_feed .nav_menu .nav_menu_read_all .dropdown-toggle {
+	padding-left: 0.3rem;
+	padding-right: 0.3rem;
+}
+
+.aside_feed .nav_menu #nav_menu_views {
+	margin-left: auto;
+}
+
 /* Only the mobile search lived here; the real search is now above */
 .aside_feed .nav_menu #nav_menu_actions,
 .aside_feed .nav_menu #nav_menu_hooks:not(:has(*)) {
 	display: none;
 }
 
-.aside_feed .configure-feeds {
-	margin-top: 0.25rem;
+/* The list */
+.aside.aside_feed .tree {
+	margin: 0.25rem 0 3rem;
+	padding: 0 0.5rem;
 }
 
-.aside.aside_feed {
-	background: var(--mui-bg, var(--background-color-light));
-	border-right: 1px solid var(--frss-border-color);
+.aside_feed .tree-folder-title {
+	display: flex;
+	align-items: center;
+	gap: 0.15rem;
+	padding: 0.4rem 0.75rem;
+	font-size: 0.9375rem;
+	font-weight: 400;
+	line-height: 1.4;
+	background: transparent;
+	border-radius: 8px;
+}
+
+.aside_feed .tree-folder-title:hover,
+.aside_feed .tree-folder-items > .item:hover {
+	background: var(--mui-bg-raised, var(--background-color-hover));
+}
+
+.aside_feed .tree-folder-title .title,
+.aside_feed .category .title:not([data-unread="0"]) {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	margin-left: 0.35rem;
+	color: var(--mui-text, var(--font-color));
+	background: transparent;
+}
+
+.aside_feed .tree-folder-title .icon,
+.aside_feed .tree-folder-title button.dropdown-toggle {
+	flex: none;
+	margin: 0;
+	padding: 0;
+}
+
+.aside_feed .tree-folder-title .icon {
+	width: 16px;
+	opacity: 0.6;
+}
+
+.aside_feed .tree-folder-title button.dropdown-toggle .icon {
+	width: 12px;
+	opacity: 0.45;
+}
+
+.aside_feed .tree-folder.active > .tree-folder-title,
+.aside_feed .tree-folder-items > .item.active {
+	background: var(--mui-bg-raised, var(--background-color-hover));
+}
+
+/* With one of its feeds open, the category stays plain: only the feed is highlighted */
+.aside_feed .tree-folder.active:has(.tree-folder-items > .item.active) > .tree-folder-title {
+	background: transparent;
+}
+
+.aside_feed .tree-folder.active > .tree-folder-title .title,
+.aside_feed .tree-folder-items > .item.active > a {
+	font-weight: 600;
+	color: var(--font-color);
+}
+
+.aside_feed .tree-folder-items > .item.active .icon {
+	filter: none;
+}
+
+/* Unread counts: plain muted numbers on the right instead of badges */
+.aside_feed .category .tree-folder-title .title:not([data-unread="0"]) {
+	padding-right: 2.5rem;
+}
+
+.aside.aside_feed .category .tree-folder-title .title:not([data-unread="0"])::after,
+.aside.aside_feed .category .tree-folder-title:hover .title:not([data-unread="0"])::after,
+.aside.aside_feed .feed .item-title:not([data-unread="0"])::after,
+.aside.aside_feed .feed:hover .item-title:not([data-unread="0"])::after,
+.aside.aside_feed .feed.active .item-title:not([data-unread="0"])::after {
+	top: 50%;
+	right: 0.75rem;
+	transform: translateY(-50%);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: var(--mui-text-muted, var(--font-color-grey));
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+
+/* Feeds inside a category: indented under the name, with their icons */
+.aside_feed .tree-folder-items,
+.aside_feed .tree-folder-items.active {
+	margin: 0.1rem 0 0.35rem;
+	background: transparent;
+	border: 0;
+}
+
+.aside_feed .tree-folder-items:not(.active) {
+	margin: 0;
+}
+
+.aside_feed .tree-folder-items > .item {
+	display: flex;
+	align-items: center;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	border-radius: 8px;
+}
+
+.aside_feed .tree-folder-items > .item > a {
+	font-weight: 400;
+	color: var(--mui-text-muted, var(--font-color-grey));
+}
+
+/* Feeds with unread articles: brighter rather than bold */
+.aside.aside_feed .tree-folder-items > .item > .item-title:not([data-unread="0"]) {
+	font-weight: 400;
+	color: var(--mui-text, var(--font-color));
+}
+
+.aside_feed .tree-folder-items > .item:hover > a {
+	color: var(--font-color);
+}
+
+.aside_feed .tree-folder-items .dropdown {
+	margin: 0;
+}
+
+.aside_feed .tree-folder-items .dropdown .dropdown-toggle {
+	padding: 0.35rem 0.15rem 0.35rem 0.85rem;
+}
+
+.aside.aside_feed .feed .item-title {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	width: auto;
+	min-width: 0;
+	padding: 0.35rem 2.5rem 0.35rem 0.25rem;
+}
+
+.aside_feed .feed .item-title .title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.aside_feed .tree-folder-items .feed .favicon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0 0.6rem 0 0;
+	padding: 0;
+	border-radius: 4px;
+}
+
+/* Section heading above the categories; replaces the big "Subscription management" button */
+.aside_feed .mui-tree-heading {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-top: 1rem;
+	padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--mui-text-subtle, var(--font-color-grey));
+}
+
+.aside_feed .mui-tree-heading > span {
+	flex: 1;
+}
+
+.aside_feed .mui-tree-heading .btn {
+	min-height: 1.75rem;
+	min-width: 1.75rem;
+	padding: 0.2rem 0.5rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--mui-text-muted, var(--font-color-grey));
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	box-shadow: none;
+}
+
+.aside_feed .mui-tree-heading .btn:hover {
+	color: var(--font-color);
+	background: var(--mui-bg-raised, var(--background-color-hover));
+}
+
+.aside_feed .mui-tree-heading .btn .icon {
+	width: 14px;
+	opacity: 0.75;
+}
+
+/* "My labels" with no labels in it is just noise */
+.aside_feed #tags:not(:has(.tree-folder-items > .item)) {
+	display: none;
 }
 
 /*=== Reader view: articles */
@@ -623,9 +936,31 @@ body:has(#aside_feed.aside_feed) #global > .nav_menu {
 		margin-left: auto;
 	}
 
-	/* On phones "Mark as read" collapses to its ✓ toggle; give it back its rounded left edge */
-	.aside_feed .nav_menu_read_all .dropdown-toggle {
-		border-left-width: 1px;
-		border-radius: 3px;
+	/* The drawer floats over the page, so it needs its own background (and glow) */
+	.aside.aside_feed {
+		background: var(--mui-bg, var(--background-color-light));
+		border-right: 0;
+	}
+
+	.aside.aside_feed.visible {
+		box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+	}
+
+	.aside_feed .mui-search > .toggle_aside {
+		display: inline-flex;
+		order: -1;
+	}
+
+	/* The per-feed menu (which made the indent) is hidden on phones */
+	.aside.aside_feed .tree-folder-items .feed .item-title {
+		padding-left: 1.75rem;
+	}
+}
+
+@media (max-width: 840px) and (prefers-color-scheme: dark) {
+	:root.darkMode_auto[data-mui-day] .aside.aside_feed {
+		background:
+			linear-gradient(to bottom, color-mix(in srgb, var(--mui-tint) 75%, var(--mui-bg)), var(--mui-bg) var(--mui-glow-height)) no-repeat,
+			var(--mui-bg);
 	}
 }
